@@ -469,6 +469,17 @@ class SerializationLibTest(testing.TestCase):
         self.assertEqual(model.layers[0].units, 4)
         self.assertEqual(model.layers[1].units, 2)
 
+    def test_invalid_non_dict_config_raises_type_error(self):
+        serialized = {
+            "class_name": "Dense",
+            "module": "keras.layers",
+            "config": [1, 2, 3],
+        }
+        with self.assertRaisesRegex(
+            TypeError, "Expected `config` to be a dict"
+        ):
+            deserialize_keras_object(serialized)
+
     def test_malformed_layer_for_sequential_model(self):
         serialized = {
             "class_name": "Sequential",

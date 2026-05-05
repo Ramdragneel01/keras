@@ -735,7 +735,16 @@ def deserialize_keras_object(
     with custom_obj_scope, safe_mode_scope:
         try:
             instance = cls.from_config(inner_config)
-        except TypeError as e:
+        except (TypeError, AttributeError) as e:
+            if isinstance(e, AttributeError) and not isinstance(
+                inner_config, dict
+            ):
+                raise TypeError(
+                    f"{cls} could not be deserialized properly. "
+                    "Expected `config` to be a dict when calling "
+                    f"`from_config()`, but received {type(inner_config)}. "
+                    f"Full object config: {config}"
+                )
             raise TypeError(
                 f"{cls} could not be deserialized properly. Please"
                 " ensure that components that are Python object"
@@ -743,7 +752,7 @@ def deserialize_keras_object(
                 " `get_config()` are explicitly deserialized in the"
                 " model's `from_config()` method."
                 f"\n\nconfig={config}.\n\nException encountered: {e}"
-            )
+            ) from e
         build_config = config.get("build_config", None)
         if build_config and not instance.built:
             instance.build_from_config(build_config)
